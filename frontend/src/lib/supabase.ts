@@ -10,13 +10,11 @@ if (!supabaseUrl || !supabaseAnonKey) {
   );
 }
 
- 
 const cookieStorage = {
   getItem: (key: string) => {
     return Cookies.get(key) ?? null;
   },
   setItem: (key: string, value: string) => {
-   
     Cookies.set(key, value, { expires: 365, path: '/' });
   },
   removeItem: (key: string) => {
@@ -24,16 +22,11 @@ const cookieStorage = {
   },
 };
 
-// 2. بنمرر الـ Storage الجديد لـ Supabase
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
-    storage: cookieStorage, // ← هنا السر
+    storage: cookieStorage,
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
   },
-<<<<<<< Updated upstream
 });
-=======
-});
->>>>>>> Stashed changes

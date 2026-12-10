@@ -2,17 +2,6 @@ import { z } from 'zod';
 
 const NAME_REGEX = /^(?!.* {2})[A-Za-z\u0600-\u06FF\u00C0-\u017F]+(?: [A-Za-z\u0600-\u06FF\u00C0-\u017F]+)*$/;
 
-export const DEPARTMENTS = [
-  'Frontend',
-  'Backend',
-  'Full Stack',
-  'Mobile',
-  'DevOps',
-  'Design',
-  'QA',
-  'Product',
-] as const; 
-
 export const signUpSchema = z
   .object({
     name: z
@@ -21,13 +10,7 @@ export const signUpSchema = z
       .min(3, 'Name must be at least 3 characters')
       .max(50, 'Name must be at most 50 characters')
       .regex(NAME_REGEX, 'Name may only contain letters and single spaces'),
-<<<<<<< Updated upstream
-   department: z.enum(DEPARTMENTS, {
-  error: () => ({ message: 'Please select a department' }),
-}),
-=======
-    jobTitle: z.string().optional(), // Changed from department
->>>>>>> Stashed changes
+    jobTitle: z.string().optional(),
     email: z.string().trim().email('Please enter a valid email address'),
     password: z
       .string()
@@ -39,7 +22,6 @@ export const signUpSchema = z
       .regex(/[!@#$%^&*]/, 'Password must contain a special character')
       .regex(/^\S+$/, 'Password must not contain spaces'),
     confirmPassword: z.string(),
-     
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match',
