@@ -1,55 +1,41 @@
-<<<<<<< Updated upstream
-// Notice we removed BrowserRouter from the import
-import { Routes, Route } from 'react-router-dom'; 
-import { ProtectedRoute } from './components/shared/ProtectedRoute';
-=======
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { DashboardLayout } from './components/shared/DashboardLayout';
->>>>>>> Stashed changes
+import { ProtectedRoute } from './components/shared/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import SignUpPage from './pages/SignUpPage';
-// import ProjectPage from './pages/ProjectPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import UpdatePasswordPage from './pages/UpdatePasswordPage';
 
-function App() {
+// مكون مؤقت (هيتبدل بـ ProjectsPage بعدين)
+function PlaceholderSection({ title }: { title: string }) {
   return (
-    // NO BrowserRouter here!
+    <div className="rounded-xl border border-border-20 bg-white p-6 shadow-sm">
+      <h1 className="text-h3 font-semibold text-primary-active">{title}</h1>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
     <Routes>
-<<<<<<< Updated upstream
-      <Route 
-        path="/login" 
-=======
-      {/* ── All auth pages: standalone, NO AppLayout / NO navbar ── */}
+      {/* ── Auth Pages (مستقلة) ── */}
       <Route path="/" element={<Navigate to="/login" replace />} />
 
       <Route
         path="/login"
->>>>>>> Stashed changes
         element={
           <ProtectedRoute requireAuth={false}>
             <LoginPage />
           </ProtectedRoute>
-<<<<<<< Updated upstream
-        } 
-      />
-      <Route 
-        path="/sign-up" 
-=======
         }
       />
 
       <Route
         path="/sign-up"
->>>>>>> Stashed changes
         element={
           <ProtectedRoute requireAuth={false}>
             <SignUpPage />
           </ProtectedRoute>
-<<<<<<< Updated upstream
-        } 
-      />
-      <Route 
-        path="/project" 
-=======
         }
       />
 
@@ -62,32 +48,21 @@ function App() {
         }
       />
 
-        <Route 
-        path="/update-password" 
+      <Route
+        path="/update-password"
         element={
           <ProtectedRoute requireAuth={true}>
             <UpdatePasswordPage />
           </ProtectedRoute>
-        } 
+        }
       />
- 
 
-      {/* ── Authenticated Dashboard Layout (unchanged) ── */}
+      {/* ── Authenticated Dashboard Layout ── */}
       <Route
->>>>>>> Stashed changes
         element={
           <ProtectedRoute requireAuth={true}>
-            <div>Project Page</div>
+            <DashboardLayout />
           </ProtectedRoute>
-<<<<<<< Updated upstream
-        } 
-      />
-    </Routes>
-  );
-}
-
-export default App;
-=======
         }
       >
         <Route path="/project" element={<PlaceholderSection title="Projects" />} />
@@ -100,4 +75,3 @@ export default App;
     </Routes>
   );
 }
->>>>>>> Stashed changes
