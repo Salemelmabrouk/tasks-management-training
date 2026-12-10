@@ -19,12 +19,11 @@
     "@supabase/supabase-js": "^2.119.2",
     "@tailwindcss/vite": "^4.3.5",
     "clsx": "^2.1.1",
-<<<<<<< Updated upstream
-    "lucide-react": "^1.86.0",
-=======
+ 
+ 
     "js-cookie": "^3.0.8",
     "lucide-react": "^1.87.0",
->>>>>>> Stashed changes
+ 
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.92.0",
