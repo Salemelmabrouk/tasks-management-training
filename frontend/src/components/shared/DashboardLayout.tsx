@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useNavigate,useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { ChevronDown, ChevronUp, Menu, X } from 'lucide-react';
 import { Logo } from './Logo';
@@ -7,7 +7,6 @@ import { cn } from '../../lib/utils';
 import { supabase } from '../../lib/supabase';
 import { toast } from 'sonner';
 import { SvgIcon } from '../ui/SvgIcon';
- 
 
 interface UserProfile {
   name: string;
@@ -24,21 +23,25 @@ function getInitials(name: string): string {
 
 export function DashboardLayout() {
   const navigate = useNavigate();
+  const location = useLocation();
 
+  // States
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isProjectOpen, setIsProjectOpen] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeProjectId] = useState<string | null>(
-    localStorage.getItem('activeProjectId')
-  );
-const location = useLocation();
-const isInsideProject = location.pathname.includes('/project/') && location.pathname !== '/project';
+  
   const [profile, setProfile] = useState<UserProfile>({
     name: 'User',
     role: 'Member',
     initials: 'U',
   });
+
+  // Check if we are inside a specific project
+  const isInsideProject = location.pathname.startsWith('/project/') && location.pathname !== '/project/';
+
+  // Show expanded nav if: sidebar is not collapsed OR we are in mobile menu
+  const showExpandedNav = !isCollapsed || isMobileMenuOpen;
 
   useEffect(() => {
     let mounted = true;
@@ -90,7 +93,7 @@ const isInsideProject = location.pathname.includes('/project/') && location.path
       isActive
         ? 'bg-white text-primary-active shadow-sm font-semibold'
         : 'text-text-secondary hover:bg-white/60 hover:text-primary-active',
-      isCollapsed && 'justify-center px-2',
+      isCollapsed && !isMobileMenuOpen && 'md:justify-center md:px-2',
     );
 
   const subNavItems = [
@@ -117,29 +120,26 @@ const isInsideProject = location.pathname.includes('/project/') && location.path
       <div className="relative flex flex-1 overflow-hidden">
         
         {/* 2. Overlay */}
-    {isMobileMenuOpen && (
-  <div
-    className="fixed inset-0 z-40 bg-black/50 md:hidden"
-    onClick={() => setIsMobileMenuOpen(false)}
-  />
-)}
+        {isMobileMenuOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/50 md:hidden"
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
+        )}
 
         {/* 3. Sidebar */}
-  <aside
-  className={cn(
-    // الموبايل: fixed, full screen
-    'fixed inset-0 z-50 flex h-full w-full flex-col bg-primary-surface transition-transform duration-300 ease-in-out will-change-transform',
-    
-    // الديسكتوب: static, العرض حسب الحالة
-    'md:static md:inset-auto md:z-auto md:h-full md:translate-x-0 md:translate-y-0 md:border-none',
-    
-    // الحركة
-    isMobileMenuOpen ? 'translate-y-0' : '-translate-y-full',
-    
-    // عرض الديسكتوب (المهم: خليها تظهر بس في الديسكتوب)
-    isCollapsed ? 'md:w-[80px]' : 'md:w-64',
-  )}
->
+        <aside
+          className={cn(
+            // Mobile: full screen, fixed
+            'fixed inset-0 z-50 flex h-full w-full flex-col bg-primary-surface transition-transform duration-300 ease-in-out will-change-transform',
+            // Desktop: static, width based on collapse state
+            'md:static md:inset-auto md:z-auto md:h-full md:translate-x-0 md:translate-y-0 md:border-none',
+            // Mobile Animation
+            isMobileMenuOpen ? 'translate-y-0' : '-translate-y-full',
+            // Desktop Width
+            isCollapsed ? 'md:w-[80px]' : 'md:w-64',
+          )}
+        >
           {/* Mobile Close Button */}
           <div className="flex h-16 shrink-0 items-center justify-between px-5 md:hidden">
             <Logo size="md" />
@@ -167,7 +167,7 @@ const isInsideProject = location.pathname.includes('/project/') && location.path
               onClick={() => setIsMobileMenuOpen(false)}
             >
               <SvgIcon src="/Projects-icon.svg" size={18} className="shrink-0" />
-              {!isCollapsed && <span>Projects</span>}
+              {showExpandedNav && <span>Projects</span>}
             </NavLink>
 
             <NavLink 
@@ -176,13 +176,13 @@ const isInsideProject = location.pathname.includes('/project/') && location.path
               onClick={() => setIsMobileMenuOpen(false)}
             >
               <SvgIcon src="/Statistics-icon.svg" size={18} className="shrink-0" />
-              {!isCollapsed && <span>My Statistics</span>}
+              {showExpandedNav && <span>My Statistics</span>}
             </NavLink>
 
             <div className="my-4 border-t border-border-20" />
 
             {/* Active Project Accordion (Expanded) */}
-            {!isCollapsed && (
+            {showExpandedNav && (
               <div>
                 <div className="rounded-xl bg-primary-subtle">
                   <button
@@ -228,7 +228,7 @@ const isInsideProject = location.pathname.includes('/project/') && location.path
             )}
 
             {/* Active Project Dropdown (Collapsed) */}
-            {isCollapsed && (
+            {!showExpandedNav && (
               <div className="flex justify-center pt-3">
                 <DropdownMenu.Root>
                   <DropdownMenu.Trigger asChild>
@@ -237,29 +237,27 @@ const isInsideProject = location.pathname.includes('/project/') && location.path
                     </button>
                   </DropdownMenu.Trigger>
 
-               <DropdownMenu.Portal>
-  <DropdownMenu.Content
-    className="z-50 w-[220px] bg-[#E8F0FE] p-2 animate-in fade-in-80"
-    side="right"
-    align="start"
-    sideOffset={12}
-  >
-    {/* المثلث الصغير اللي بيشاور على الأيقونة */}
-    <DropdownMenu.Arrow className="fill-[#E8F0FE]" width={12} height={6} />
-
-    {subNavItems.map(({ to, label, icon }) => (
-      <DropdownMenu.Item key={to} asChild>
-        <NavLink
-          to={to}
-          className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-[15px] font-medium text-[#001848] outline-none hover:bg-white/50"
-        >
-          <SvgIcon src={icon} size={20} className="shrink-0 text-[#001848]" />
-          <span>{label}</span>
-        </NavLink>
-      </DropdownMenu.Item>
-    ))}
-  </DropdownMenu.Content>
-</DropdownMenu.Portal>
+                  <DropdownMenu.Portal>
+                    <DropdownMenu.Content
+                      className="z-50 w-[220px] bg-[#E8F0FE] p-2 animate-in fade-in-80"
+                      side="right"
+                      align="start"
+                      sideOffset={12}
+                    >
+                      <DropdownMenu.Arrow className="fill-[#E8F0FE]" width={12} height={6} />
+                      {subNavItems.map(({ to, label, icon }) => (
+                        <DropdownMenu.Item key={to} asChild>
+                          <NavLink
+                            to={to}
+                            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-[15px] font-medium text-[#001848] outline-none hover:bg-white/50"
+                          >
+                            <SvgIcon src={icon} size={20} className="shrink-0 text-[#001848]" />
+                            <span>{label}</span>
+                          </NavLink>
+                        </DropdownMenu.Item>
+                      ))}
+                    </DropdownMenu.Content>
+                  </DropdownMenu.Portal>
                 </DropdownMenu.Root>
               </div>
             )}
@@ -267,29 +265,29 @@ const isInsideProject = location.pathname.includes('/project/') && location.path
 
           {/* Bottom Actions */}
           <div className="shrink-0 space-y-1 border-t border-border-20 px-3 py-3">
-        <button
-  type="button"
-  onClick={() => {
-    if (isMobileMenuOpen) {
-      setIsMobileMenuOpen(false);
-    } else {
-      setIsCollapsed((prev) => !prev);
-    }
-  }}
-  className={cn(
-    'hidden w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-primary-active transition-colors hover:bg-white/60 md:flex',
-    isCollapsed && 'justify-center px-0',
-  )}
->
-  {isCollapsed ? (
-    <SvgIcon src="/Collapse-icon.svg" size={18} className="shrink-0 rotate-180" />
-  ) : (
-    <>
-      <SvgIcon src="/Collapse-icon.svg" size={18} className="shrink-0" />
-      <span>Collapse</span>
-    </>
-  )}
-</button>
+            <button
+              type="button"
+              onClick={() => {
+                if (isMobileMenuOpen) {
+                  setIsMobileMenuOpen(false);
+                } else {
+                  setIsCollapsed((prev) => !prev);
+                }
+              }}
+              className={cn(
+                'hidden w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-primary-active transition-colors hover:bg-white/60 md:flex',
+                isCollapsed && 'justify-center px-0',
+              )}
+            >
+              {isCollapsed ? (
+                <SvgIcon src="/Collapse-icon.svg" size={18} className="shrink-0 rotate-180" />
+              ) : (
+                <>
+                  <SvgIcon src="/Collapse-icon.svg" size={18} className="shrink-0" />
+                  <span>Collapse</span>
+                </>
+              )}
+            </button>
 
             <button
               type="button"
@@ -302,7 +300,7 @@ const isInsideProject = location.pathname.includes('/project/') && location.path
               )}
             >
               <SvgIcon src="/Logout-icon.svg" size={18} className="shrink-0" />
-              {!isCollapsed && <span>{isLoggingOut ? 'Logging out...' : 'Logout'}</span>}
+              {showExpandedNav && <span>{isLoggingOut ? 'Logging out...' : 'Logout'}</span>}
             </button>
           </div>
         </aside>
@@ -332,31 +330,27 @@ const isInsideProject = location.pathname.includes('/project/') && location.path
       </div>
 
       {/* 5. Bottom Navigation (Mobile) */}
-   {/* 5. Bottom Navigation (Mobile) */}
-<nav className="flex w-full shrink-0 items-center justify-around border-t border-border-20 bg-primary-surface py-2 md:hidden">
-  
-  {/* زرار Projects (دايمًا موجود) */}
-  <NavLink 
-    to="/project" 
-    end 
-    className={({ isActive }) => cn('flex flex-col items-center gap-1 text-[10px] font-medium', isActive ? 'text-primary-active' : 'text-text-tertiary')}
-  >
-    <SvgIcon src="/Projects-icon.svg" size={20} />
-    <span>Projects</span>
-  </NavLink>
+      <nav className="flex w-full shrink-0 items-center justify-around border-t border-border-20 bg-primary-surface py-2 md:hidden">
+        <NavLink 
+          to="/project" 
+          end 
+          className={({ isActive }) => cn('flex flex-col items-center gap-1 text-[10px] font-medium', isActive ? 'text-primary-active' : 'text-text-tertiary')}
+        >
+          <SvgIcon src="/Projects-icon.svg" size={20} />
+          <span>Projects</span>
+        </NavLink>
 
-  {/* باقي اللينكات (تظهر بس لو إنت جوه مشروع معين) */}
-  {isInsideProject && subNavItems.map(({ to, label, icon }) => (
-    <NavLink 
-      key={to} 
-      to={to} 
-      className={({ isActive }) => cn('flex flex-col items-center gap-1 text-[10px] font-medium', isActive ? 'text-primary-active' : 'text-text-tertiary')}
-    >
-      <SvgIcon src={icon} size={20} />
-      <span>{label}</span>
-    </NavLink>
-  ))}
-</nav>
+        {isInsideProject && subNavItems.map(({ to, label, icon }) => (
+          <NavLink 
+            key={to} 
+            to={to} 
+            className={({ isActive }) => cn('flex flex-col items-center gap-1 text-[10px] font-medium', isActive ? 'text-primary-active' : 'text-text-tertiary')}
+          >
+            <SvgIcon src={icon} size={20} />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

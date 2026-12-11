@@ -14,9 +14,14 @@ const cookieStorage = {
   getItem: (key: string) => {
     return Cookies.get(key) ?? null;
   },
-  setItem: (key: string, value: string) => {
-    Cookies.set(key, value, { expires: 365, path: '/' });
-  },
+ setItem: (key: string, value: string) => {
+  const isRememberMe = localStorage.getItem('rememberMe') === 'true';
+  if (isRememberMe) {
+    Cookies.set(key, value, { expires: 30, path: '/' });
+  } else {
+    Cookies.set(key, value, { path: '/' });
+  }
+},
   removeItem: (key: string) => {
     Cookies.remove(key, { path: '/' });
   },
