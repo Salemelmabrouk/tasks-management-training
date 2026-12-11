@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage';
 import SignUpPage from './pages/SignUpPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import UpdatePasswordPage from './pages/UpdatePasswordPage';
+import ProjectsPage from './pages/ProjectsPage';
 
 // مكون مؤقت (هيتبدل بـ ProjectsPage بعدين)
 function PlaceholderSection({ title }: { title: string }) {
@@ -65,7 +66,7 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        <Route path="/project" element={<PlaceholderSection title="Projects" />} />
+      <Route path="/project" element={<ProjectsPage />} />
         <Route path="/statistics" element={<PlaceholderSection title="My Statistics" />} />
         <Route path="/project/epics" element={<PlaceholderSection title="Epics" />} />
         <Route path="/project/tasks" element={<PlaceholderSection title="Tasks" />} />

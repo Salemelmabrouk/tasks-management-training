@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import Cookies from 'js-cookie';
+import type { Project } from '../types';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -35,3 +36,21 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     detectSessionInUrl: true,
   },
 });
+
+
+export async function getProjects() {
+  const { data, error } = await supabase.rpc('get_projects');
+  if (error) throw error;
+  return data as Project[];
+}
+
+export async function createProject(name: string, description: string) {
+  const { data, error } = await supabase
+    .from('projects')
+    .insert({ name, description })
+    .select()
+    .single();
+  
+  if (error) throw error;
+  return data;
+}
